@@ -1,0 +1,388 @@
+\documentclass[11pt]{article}
+\usepackage[margin=29mm,a4paper]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{164D64}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={Recovering partitions from folded heights},pdfauthor={Bowen Zuo and Xiaojuan Luo}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ext}{\mathop{\rm Ext}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\F}{\mathcal F}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.6em}
+\title{\color{ink}\bfseries Recovering partitions from folded heights}
+\author{Bowen Zuo\thanks{East China University of Science and Technology. Email: \texttt{blackwhitez246@gmail.com}.}
+\qquad Xiaojuan Luo\thanks{Corresponding author. East China University of Science and Technology. Email: \texttt{luoxj@ecust.edu.cn}.}}
+\date{27 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Folding a Young diagram over its Durfee square leaves a height at each
+cell. Erasing the directions of the folds can identify many diagrams.
+We give a polynomial-delay algorithm for enumerating the entire fibre of a
+binary height matrix, even when its rows or columns increase. Moving full
+periods between the two families of strips reduces each coordinate to
+at most $5d$ candidates for a square of side $d$. Reversing the order
+of the leg candidates then turns every constraint into implications.
+Reachability returns the least completion of a prefix. The same graph
+gives a compact, multiplicity-free description and polynomial-time
+tests for emptiness and uniqueness.
+\end{abstract}
+
+\section{The inverse problem}
+In the folding convention of Schneider and Tasnim \cite{ST}, strips
+extending right and down from the Durfee square fold back towards its
+interior. Write $a_i=\lambda_i-d$ and $b_j=\lambda'_j-d$ for $1\le i,j\le d$.
+Both vectors are weakly decreasing and nonnegative. Conversely, take the
+first $d$ row lengths to be $d+a_i$, and row $d+k$ to have length
+$\#\{j:b_j\ge k\}$ for $k\ge1$, discarding trailing zeros. Each lower row
+occupies an initial segment, so column $j$ has exactly $b_j$ cells below
+the square. The square has side exactly $d$. This proves the bijection
+of \cite[Lemma 1.4]{ST} in the coordinates used here.
+
+For $1\le k\le d$ let $f_k(u)$ count occurrences of $k$ in the first $u$
+letters of the infinite repetition of $d,d-1,\ldots,1,1,\ldots,d$.
+The empty prefix has count zero. The first step from either side visits
+position $d$ \cite[Definitions 2.1 and 2.3]{ST}. For a given matrix $H$
+let $\F(H)$ be the set of such vector pairs satisfying
+\begin{equation}
+ f_j(a_i)+f_i(b_j)=h_{ij},\qquad h_{ij}=H_{ij}-1\qquad(1\le i,j\le d).
+ \label{eq:h}
+\end{equation}
+The subtracted unit is the Durfee cell itself.
+
+\begin{theorem}\label{thm}
+For every $d\ge1$ and every explicit $d\times d$ matrix of positive
+integers given in binary, one can decide whether $\F(H)$ is empty
+and whether it is a singleton, construct a polynomial-size description
+whose valid records correspond bijectively to $\F(H)$, and enumerate
+all pairs in binary with polynomial delay and polynomial working space.
+No order condition is imposed on $H$. With indexed memory charged by
+bit width, the decisions and worst delay cost $O(d^6 W^2)$ bit operations
+and the space is $O(d^4 W)$ bits, where
+$W=1+\lceil\log_2(d+1)\rceil+\lceil\log_2(1+\max H)\rceil$.
+Delay includes initialization, failure and termination.
+\end{theorem}
+
+In \cite[Proposition 2.15]{ST} the two directional arrays are given
+separately, so their respective sums recover the strip lengths.
+Equation \eqref{eq:h} retains only their sum, as in \cite[Definition 3.2]{ST}.
+Already $d=1$ gives $H_{11}$ hooks \cite[Remark 3.8]{ST}.
+The monotonicity criterion in \cite[Theorem 3.5]{ST} starts with a given
+partition. The gap formula in \cite{G} counts partitions by size.
+In our notation its plane-partition count is
+\[
+ P_d(s)=\sum_{\substack{H\ \mathrm{weakly\ decreasing\ along\ both\ axes}\\
+                       \sum_{ij}H_{ij}=s}}|\F(H)|,
+\]
+since each strip contributes its length to the sum. Its $C_d(s)$
+restricts both families individually. For $d=2$ and $s=8$ the pairs
+$((1,0),(3,0))$ and $((2,2),(0,0))$ give, respectively,
+$\left(\begin{smallmatrix}3&2\\2&1\end{smallmatrix}\right)$ and
+$\left(\begin{smallmatrix}2&2\\2&2\end{smallmatrix}\right)$.
+The aggregate does not separate these inputs. Directly scanning all
+$(2d)^{2d}$ residue-word pairs in that formula would also lose
+polynomial initialization for variable $d$. Our problem concerns a
+prescribed $H$ and does not require counting its fibre.
+
+\section{Removing the long direction}
+Put $m=2d$. Writing $u=dq+r$ with $0\le r<d$, each complete block
+visits every position once. The remaining block gives
+\begin{equation}\label{eq:formula}
+ f_k(u)=q+\begin{cases}\ind{k>d-r}&q\ \text{even},\\
+                        \ind{k\le r}&q\ \text{odd}.\end{cases}
+\end{equation}
+Here brackets denote indicators. This is the strip formula of
+\cite[Proposition 2.6]{ST}. Each count is nondecreasing in $u$,
+any two counts at the same $u$ differ by at most one, and
+$f_k(u+m)=f_k(u)+2$.
+
+Call a solution $(A,B)$ normalized if $0\le B_d<m$.
+Given a solution take $c=\fl{b_d/m}$ and set
+$A_i=a_i+mc$, $B_j=b_j-mc$. The last leg is the shortest, so this
+preserves nonnegativity. It preserves both orders, and the two changes
+in each cell cancel. All solutions over this representative are
+\begin{equation}\label{eq:shift}
+ a_i=A_i-mt,\qquad b_j=B_j+mt,\qquad 0\le t\le\fl{A_d/m},\quad t\in\mathbb Z.
+\end{equation}
+A negative shift makes $b_d$ negative and a larger one makes $a_d$
+negative. Every permitted shift preserves \eqref{eq:h}, and
+$\fl{b_d/m}=t$ recovers it and the representative uniquely.
+
+\begin{lemma}
+Write $\Delta_j=h_{dj}-h_{dd}$ and $\pos{x}=\max(0,x)$. Every
+normalized solution lies in the following half-open integer intervals.
+\begin{align*}
+ A_i&\in[d\pos{h_{id}-3},\,d(h_{id}+1)),\\
+ B_j&\in[d\pos{\Delta_j-2},\,d\pos{\Delta_j+3})\quad(j<d),&
+ B_d&\in[0,2d).
+\end{align*}
+\end{lemma}
+\begin{proof}
+In the last column $f_i(B_d)\le2$, giving
+$0\le h_{id}-\fl{A_i/d}\le3$. Subtracting the corner from the last row gives
+$\Delta_j=f_j(A_d)-f_d(A_d)+f_d(B_j)-f_d(B_d)$.
+The first difference has absolute value at most one and $f_d(B_d)\le1$
+because the second visit to $d$ occurs at step $2d$. Thus
+$|\Delta_j-\fl{B_j/d}|\le2$. Intersect with the nonnegative integers,
+allowing an empty result.
+\end{proof}
+An empty interval proves infeasibility. Otherwise every arm has at most
+$4d$ candidates and every leg at most $5d$. The anchor cells remain
+constraints throughout.
+
+\section{One chain per coordinate}
+List the $K=2d$ coordinates in arm order followed by leg order. In
+each window $[l,u)$ set $w=u-l$ and index from zero. The arm tables
+are $\alpha_i(p)=l+p$ and the leg tables are $\beta_j(q)=u-1-q$,
+with endpoints belonging to the indicated coordinate.
+For every coordinate introduce thresholds $Z(t)$ meaning that its index
+is at least $t$, $0\le t\le w$. Write $X_i,Y_j$ for the respective
+chains. Identify all $Z(0)$ with true $T$ and all $Z(w)$ with false
+$F$. Put $Z(t+1)\to Z(t)$ for $0\le t<w$. The last true threshold
+determines the index uniquely, including when $w=1$.
+
+Let $s_{ij}(p,q)=f_j(\alpha_i(p))+f_i(\beta_j(q))$. For every pair of
+valid indices in the indicated tables include the following implications.
+Order comparisons stop before the end of each family.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Condition & Implication\\ \midrule
+$\alpha_i(p)<\alpha_{i+1}(r)$ & $X_{i+1}(r)\to X_i(p+1)$\\
+$\beta_j(q)<\beta_{j+1}(s)$ & $Y_j(q)\to Y_{j+1}(s+1)$\\
+$s_{ij}(p,q)>h_{ij}$ & $X_i(p)\to Y_j(q+1)$\\
+$s_{ij}(p,q)<h_{ij}$ & $Y_j(q)\to X_i(p+1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{lemma}\label{lem:graph}
+Satisfying assignments correspond bijectively to normalized solutions.
+For any fixed subset of indices, one graph search either detects
+infeasibility or returns the coordinatewise least completion.
+\end{lemma}
+\begin{proof}
+A violation in the first row puts the actual arm indices at most $p$
+and at least $r$, respectively, forcing a strict ascent. For the second
+row the indices are at least $q$ and at most $s$. Reversing the leg
+table again forces an ascent. A violation in the third row places the
+actual arm and leg lengths at least at their test values. In the fourth
+row both lengths are at most their test values. Monotonicity of the
+counts (also \cite[Lemma 2.13]{ST}) therefore forces a wrong total,
+even on plateaux. Conversely any failed comparison or cell produces
+a violated edge by taking the actual indices. The same row and column
+chains are used at every incident cell.
+
+Reject an out-of-range prescribed value. Pin a legal index $p$ by
+$T\to Z(p)$ and $Z(p+1)\to F$. A path from $T$ to $F$ precludes a
+solution. Otherwise the vertices reachable from $T$ form an
+implication-closed true set omitting $F$. Every model contains this set,
+so its cuts are the least completion.
+\end{proof}
+
+\paragraph{Storage.}
+The decoder needs no heights. Store $d$, the number of non-chain
+implications, then the $K$ bases (arm left endpoints and leg right
+endpoints), the $K$ widths and the list of implications, each as source
+coordinate, source threshold, target coordinate and target threshold.
+Use zero-based coordinate numbers. Thresholds above a width may be
+clipped to it since both tests are false. Rebuild the chains from their
+widths. A zero width rejects every record, so this format also represents
+the empty case. A valid record consists of one cut on each chain satisfying
+all implications and one permitted $t$ in \eqref{eq:shift}. The cuts
+give the lengths using the bases. Normalization and the chain bijection
+prove uniqueness in both directions, regardless of repeated edges.
+
+\section{Streaming the fibre}
+Let $\ext$ apply Lemma~\ref{lem:graph} to a prefix. Start with the
+empty prefix. If it fails, stop. For each resulting vector $z$ output
+all its shifts in increasing order starting at zero. Then perform
+the following search, where $w_i$ is the width of coordinate $i$.
+\begin{quote}
+For $i=K,K-1,\ldots,1$ in turn, try $p=z_i+1,\ldots,w_i-1$ in increasing
+order. Return the first successful
+$\ext(z_1,\ldots,z_{i-1},p)$. If all fail, stop.
+\end{quote}
+Every lexicographically larger index vector has a unique first differing
+position and new value. A difference farther right gives a smaller
+group, as does a smaller new value at the same position. Within a group,
+the least completion is its first element. Hence the procedure gives the
+strict successor in a finite set and visits every representative exactly
+once. Preserve the present vector and shift between calls.
+No list of past outputs is needed.
+
+Failure on the first call decides emptiness. Otherwise $A_d\ge m$
+gives two distinct shifts immediately. If $A_d<m$, uniqueness is
+equivalent to failure of the first successor search. This handles
+both possible sources of multiplicity.
+
+\section{Bit cost and delay}
+Let $N$ count the binary digits of $d$ and all cells, using minimal
+encodings. Thus $d^2\le N$ and $W\le N+1$ by considering one maximum
+cell. Additional delimiters or leading zeros take linear input time
+in their own length. Write
+\[
+ M=\max H,\; U=d(M+2),\; L=5d,\; Q=KL,\;
+ P=d^2+2(d-1),\quad E=Q+PL^2+2K.
+\]
+Window endpoints are at most $U$ since $H_{dd}\ge1$. In a valid
+record $mt\le A_d$, so recovered lengths are at most $2U$.
+We have $2U<2^{W+2}$. All $P$ binary constraints together examine
+at most $PL^2$ candidate pairs. Each generates at most one edge
+because the height comparisons are mutually exclusive. Chain edges
+number at most $Q$, and pins use at most $2K$ more. There are at most
+$2+Q$ vertices with common sentinels.
+
+\paragraph{Encoding.}
+Put $g=7+4W$. Since $E\le89d^4<2^g$, all field values, including
+thresholds, counts and bases, fit in $g$ bits. Write $g$ ones and a
+zero, followed by the fields in the order above, low bit first within
+each field. Read the first two fields to determine the remaining length.
+For $r$ non-chain edges the number of fields is $2+2K+4r\le4E$.
+The stored length is therefore bounded by
+\[
+ (g+1)+(2+2K+4r)g\le6Eg\le534N^2(11+4N).
+\]
+Output coordinates use ordinary most-significant-bit-first notation
+with zero written as a single zero.
+
+\paragraph{Implementation.}
+Use separate indexed arrays for candidate lengths, adjacency heads,
+edges, marks and the worklist. A threshold address is a coordinate
+offset plus its level. An indexed read or write pays for the address
+and the word. Addition, subtraction with a sign where necessary,
+comparison and shifting take linear time in the bit width. School
+multiplication and binary long division need at most a linear number
+of shifts and additions or trial subtractions. Each operation on
+$O(W)$-bit data thus costs $O(W^2)$ bit operations with $O(W)$ scratch
+bits. All loop counters and products in the construction have this
+width. Compute \eqref{eq:formula} by quotient and remainder, never by
+walking the strip. Construct the graph in $O(EW^2)$ bit operations.
+Writing and reading the archive also fit this bound by scanning each
+field once, using shifts or a bit pointer.
+
+For the common-sentinel graph mark on insertion. Each vertex enters
+the queue once at most, and each edge is inspected once at most.
+Reinitializing the arrays and scanning each chain to find its cut take
+$O(K+Q)$ operations. Thus one extension costs $O(EW^2)$ bit operations
+including reconstruction and pinning. The initial query either reports
+failure or gives the first output after conversion. Within one class,
+incrementing $t$ and writing \eqref{eq:shift} take $O(dW^2)$ time.
+A change of class or the final unsuccessful search takes at most
+$\sum_i(w_i-1-z_i)\le Q$ probes, each including $O(dW^2)$ work for
+the prefix. Every successful search produces an output at once.
+The two decisions together need at most initialization and one
+successor operation. This proves the asserted delay bound. Reuse one
+probe workspace between calls. The graph, arrays and one cursor occupy
+$O(EW)$ bits. Even simulating each indexed access by a sequential
+scan of this workspace incurs only a polynomial factor in $N$.
+This completes the proof of Theorem~\ref{thm}.
+
+\section{Examples and checks}
+For $\lambda=(3,2,1,1,1)$ in \cite[Example 3.7]{ST} the arms are $(1,0)$,
+the legs $(3,0)$ and the height matrix is
+$H(x)=\left(\begin{smallmatrix}x&2\\2&1\end{smallmatrix}\right)$ with $x=3$.
+The corner forces $A_2=B_2=0$ because the first letter is 2.
+The off-diagonal entries force $1\le A_1,B_1\le3$. Here
+$f_1(u)=u-1$, so $A_1+B_1=x+1$. At $x=3$ there are three
+representatives, with first coordinates $(1,3),(2,2),(3,1)$.
+None permits a positive shift.
+
+At $x=6$ the required sum is seven, which is impossible. The windows
+are unchanged, with widths $4,2,8,4$. The upper left cell alone admits
+$((3,0),(6,0))$ in these windows. Keeping the same variables and
+removing just the lower bound for that cell admits the original
+example, whose only error is height 3 instead of 6. The common-sentinel
+test retains 52 of 81 labelled edges on 16 vertices. It removes only
+the 29 edges generated by that bound, even if another source has the
+same endpoints.
+
+For a contrasting family take both rows equal to $(2k+1,2k+2)$
+with $k\ge0$. As $B_1\ge B_2$, the rise forces each arm to contribute
+one more to the second column, possible precisely at residue 1 modulo 4.
+The leg contributions then agree across the columns in each row,
+so summing over rows gives $B_1=B_2$. The two arms differ in their
+contributions by an even number, while the counts of a single leg
+differ by at most one. Equal rows force identical arms and equal counts
+in the leg. The normalized common leg is 0 or 2. The first column
+requires an even contribution after subtracting the square, excluding
+2. Thus the only representative is $((4k+1,4k+1),(0,0))$ and it
+gives $k+1$ solutions. For $d=1$ the identity $a_1+b_1=H_{11}-1$
+gives exactly $H_{11}$ solutions, recovered by dividing $b_1$ by two
+and using the remainder as the normalized leg.
+
+\section{Scope of the formal verification}
+The Lean development indexes dimension by $d=n+1$ and uses zero-based
+positions. The entry points \texttt{Fold72.main} and
+\texttt{Fold72.Storage.complete} connect the literal prefix counts and
+partition coordinates to finite, duplicate-free enumeration, the two
+decisions and archive decoding. The stream index specifies the order
+of results. The operational bound concerns a single transition with
+the current cursor retained.
+
+In the formal search, each chain keeps its own two endpoints.
+For a pin $p$ seed level $p$ and truncate the width to
+$\min(w,p+1)$, clipping levels to that upper sentinel. Seed zero
+on every chain. Reaching any upper sentinel rejects, including for
+a zero width or an invalid pin. Clipping only identifies tests that
+are false for every remaining cut. This gives the same feasible cuts
+and least completion as common sentinels. The separate representation
+uses at most $K+Q$ vertices. Its worklist may contain duplicates.
+A pop empties the outgoing bucket, so there are at most as many
+insertions as seeds plus arcs, at most $E$. Building buckets by indexed
+insertion and marking popped vertices realizes this accounting.
+
+The event count charges domain and candidate work, arcs and seeds,
+two units per pop and two per consumed arc. These sum to at most $6E$
+per probe. Allowing a base charge $E$ and at most $Q$ failed or successful
+trials gives the conservative bound $7(Q+1)E$ per transition.
+Twice this bound times $W^2$ is at most $13706N^3(N+1)^2$.
+These constants refer to the abstract charges. Section 5 explains
+their implementation by indexed arrays and bit arithmetic.
+No instruction count for a particular interpreter is asserted.
+
+
+The extended verification also counts operations on the stored graph.
+For a word of $g$ bits it assigns $4g$ to an indexed transfer, $8g$ to
+a linear word operation, $16g^2$ to multiplication and $24g^2$ to
+division with remainder. These are units in a cost model. Each has an
+implementation within a constant multiple of its charge by Section 5.
+The model charges the two height tests separately, including the loop
+overhead at empty windows. Serialization pays for both directions of
+the frame. For each pin, the counts use the clipped graph, seeds, pops
+and arcs visited. The scan stops when a prefix succeeds. Output charges
+include the lengths of the actual binary numerals. In this model
+the initial call, any next call from a reachable cursor, and the joint
+decision each cost at most $40000$ times the preceding polynomial
+in $N$, including a call returning no record.
+
+For space, the number of pending entries never exceeds the number
+of seeds plus the number of arcs consumed. Even storing all popped
+vertices, a probe needs at most $13E$ words for the endpoints, heads,
+marks, adjacency records, seeds, worklist and pop history. The matrix,
+fields, original rules, coordinate tables, branch list and scalar
+registers use at most $26E$ additional words. A failed probe releases
+its buffer before the next one. Including a simultaneous copy of the
+encoded archive gives at most $45Eg$ bits in the indexed storage model.
+The proof entry point is \texttt{Fold72.verifiedFibre}.
+
+\paragraph{Contributions and disclosure.}
+Bowen Zuo provided the ideas, decisions and methods and coordinated
+the research. Xiaojuan Luo supervised the research direction.
+AI assisted with coding and preparation of the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{ST}
+R. Schneider and F. Tasnim,
+\emph{Folded partitions: origami folds of Young diagrams},
+\href{https://arxiv.org/abs/2612.31666v1}{arXiv:2612.31666v1},
+18 December 2026.
+\bibitem{G}
+alvinhhh, \emph{Counting folded partitions},
+\href{https://github.com/alvinhhh/solved-conjectures/blob/c162a4f8c8672a31d703ee29653b8dfe72ce4631/results/folded-partitions/PROOF.md}{solved-conjectures, fixed revision \texttt{c162a4f}},
+27 December 2026. File history begins 25 December 2026.
+\end{thebibliography}
+\end{document}
