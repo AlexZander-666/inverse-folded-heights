@@ -13,6 +13,6 @@ The Lean theorem **Fold72.verifiedFibre** proves **Fold72.FibreSpecification**. 
 - [Clean verification at evidence revision c0c41aee6a727e994d635458af1a2ab638216bc3](https://github.com/AlexZander-666/inverse-folded-heights/blob/c0c41aee6a727e994d635458af1a2ab638216bc3/verification/run.json)
 - [Types and axioms](https://github.com/AlexZander-666/inverse-folded-heights/blob/c0c41aee6a727e994d635458af1a2ab638216bc3/verification/types.log) · [Kernel replay](https://github.com/AlexZander-666/inverse-folded-heights/blob/c0c41aee6a727e994d635458af1a2ab638216bc3/verification/kernel.log)
 
-Repository  · Object  · Claim 
+Repository AlexZander-666/inverse-folded-heights · Object github:AlexZander-666/inverse-folded-heights:v1.0.0 · Claim folded-height-fibres
 
 Bowen Zuo provided the ideas, decisions and methods. AI assisted with coding and preparation of the manuscript. Xiaojuan Luo supervised the research direction.
