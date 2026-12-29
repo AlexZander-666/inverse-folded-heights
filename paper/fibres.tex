@@ -16,14 +16,14 @@
 \title{\color{ink}\bfseries Recovering partitions from folded heights}
 \author{Bowen Zuo\thanks{East China University of Science and Technology. Email: \texttt{blackwhitez246@gmail.com}.}
 \qquad Xiaojuan Luo\thanks{Corresponding author. East China University of Science and Technology. Email: \texttt{luoxj@ecust.edu.cn}.}}
-\date{27 December 2026}
+\date{29 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 Folding a Young diagram over its Durfee square leaves a height at each
 cell. Erasing the directions of the folds can identify many diagrams.
 We give a polynomial-delay algorithm for enumerating the entire fibre of a
-binary height matrix, even when its rows or columns increase. Moving full
+matrix of positive integers encoded in binary, even when its rows or columns increase. Moving full
 periods between the two families of strips reduces each coordinate to
 at most $5d$ candidates for a square of side $d$. Reversing the order
 of the leg candidates then turns every constraint into implications.
@@ -52,7 +52,11 @@ let $\F(H)$ be the set of such vector pairs satisfying
  f_j(a_i)+f_i(b_j)=h_{ij},\qquad h_{ij}=H_{ij}-1\qquad(1\le i,j\le d).
  \label{eq:h}
 \end{equation}
-The subtracted unit is the Durfee cell itself.
+The subtracted unit is the Durfee cell itself. For example, the matrix
+$\left(\begin{smallmatrix}3&2\\2&1\end{smallmatrix}\right)$ has three
+preimages. Changing only its upper left entry to six leaves none
+(Section~6). The difficulty is to satisfy all cells with the same
+row and column lengths.
 
 \begin{theorem}\label{thm}
 For every $d\ge1$ and every explicit $d\times d$ matrix of positive
@@ -70,6 +74,13 @@ Delay includes initialization, failure and termination.
 In \cite[Proposition 2.15]{ST} the two directional arrays are given
 separately, so their respective sums recover the strip lengths.
 Equation \eqref{eq:h} retains only their sum, as in \cite[Definition 3.2]{ST}.
+Which square plane partitions arise in this way, and which partitions
+fold to a prescribed one?\footnote{Schneider and Tasnim asked these
+questions in an early, unpublished draft of \cite{ST} (private
+correspondence).} A positive square plane partition $H$ is realizable
+exactly when $\F(H)$ is nonempty. Theorem~\ref{thm} decides this
+and lists all preimages. It does not address the separate question
+of a generating function over all such inputs.
 Already $d=1$ gives $H_{11}$ hooks \cite[Remark 3.8]{ST}.
 The monotonicity criterion in \cite[Theorem 3.5]{ST} starts with a given
 partition. The gap formula in \cite{G} counts partitions by size.
@@ -206,13 +217,13 @@ For $i=K,K-1,\ldots,1$ in turn, try $p=z_i+1,\ldots,w_i-1$ in increasing
 order. Return the first successful
 $\ext(z_1,\ldots,z_{i-1},p)$. If all fail, stop.
 \end{quote}
-Every lexicographically larger index vector has a unique first differing
-position and new value. A difference farther right gives a smaller
-group, as does a smaller new value at the same position. Within a group,
-the least completion is its first element. Hence the procedure gives the
-strict successor in a finite set and visits every representative exactly
-once. Preserve the present vector and shift between calls.
-No list of past outputs is needed.
+Group the vectors lexicographically greater than $z$ by their first
+differing position $i$ and new value $p$. In search order, each vector in a group
+lexicographically precedes every vector in the next nonempty group.
+Indeed, an earlier group agrees with $z$ farther to the right or has
+smaller $p$ at the same $i$. The least completion in the first nonempty
+group is therefore the strict successor. This visits every representative
+once, retaining only the current vector and shift between calls.
 
 Failure on the first call decides emptiness. Otherwise $A_d\ge m$
 gives two distinct shifts immediately. If $A_d<m$, uniqueness is
@@ -237,8 +248,9 @@ number at most $Q$, and pins use at most $2K$ more. There are at most
 $2+Q$ vertices with common sentinels.
 
 \paragraph{Encoding.}
-Put $g=7+4W$. Since $E\le89d^4<2^g$, all field values, including
-thresholds, counts and bases, fit in $g$ bits. Write $g$ ones and a
+Put $g=7+4W$. Counts, indices and thresholds fit in $g$ bits since
+$E\le89d^4<2^g$. Bases fit as well since each is at most $U$ and
+$2U<2^{W+2}\le2^g$. Write $g$ ones and a
 zero, followed by the fields in the order above, low bit first within
 each field. Read the first two fields to determine the remaining length.
 For $r$ non-chain edges the number of fields is $2+2K+4r\le4E$.

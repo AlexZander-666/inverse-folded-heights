@@ -1,5 +1,0 @@
-H ((3, 2), (2, 1)) logicalBits 6346 ascii_sha256 1b1d382c1e13002b1fba85c8a26b3b61ec80e2a4ba1a1c5fc3ada370408b5c7a decision multiple items 3
-H ((6, 2), (2, 1)) logicalBits 8154 ascii_sha256 5e1706b7dcbba4231116155897fd5185e51f6c98796af6587c4cb792108d012e decision empty items 0
-H ((1,),) logicalBits 210 ascii_sha256 9db71c3c7d7e5b3b1bc809785e1075ff0b3fef0d7c2d1a609baafcbc16eda24b decision unique items 1
-H ((5,),) logicalBits 838 ascii_sha256 819e9ddea774b18c1385a926a36d9f3824b94f31bcb93d664c812e2598c1fcc4 decision multiple items 5
-WIRE PASS

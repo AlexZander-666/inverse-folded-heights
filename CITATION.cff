@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the accompanying paper and specify the version used."
 title: "Recovering partitions from folded heights"
-version: "1.0.0"
+version: "1.0.1"
 authors:
   - family-names: Zuo
     given-names: Bowen

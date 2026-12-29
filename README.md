@@ -4,7 +4,9 @@ Bowen Zuo and Xiaojuan Luo, East China University of Science and Technology. Cor
 
 [Paper](paper/fibres.pdf) · [LaTeX](paper/fibres.tex) · [Statement](lean/FibreTarget.lean) · [Proof](lean/VerifiedFibre.lean)
 
-For an explicit positive square matrix, recover the pairs of decreasing (allowing ties) arm and leg vectors which yield those total heights. The dimension is variable. The input need not be monotone. The program decides emptiness and uniqueness, encodes the whole fibre and enumerates it with polynomial delay. This is an inverse problem inspired by [Schneider and Tasnim](https://arxiv.org/abs/2612.31666v1). The size aggregate in [Counting folded partitions](https://github.com/alvinhhh/solved-conjectures/blob/c162a4f8c8672a31d703ee29653b8dfe72ce4631/results/folded-partitions/PROOF.md) has a different output.
+The input is an explicit d × d matrix of positive integers encoded in binary, with d ≥ 1. The dimension can vary. The goal is to recover all pairs of nonnegative, weakly decreasing arm and leg vectors that yield those total heights. The input need not be monotone. The program decides emptiness and uniqueness, encodes the whole fibre and enumerates it with polynomial delay. Schneider and Tasnim asked about realizability and the fibres of square plane partitions in an early unpublished draft (private correspondence). The folding convention is that of [Schneider and Tasnim](https://arxiv.org/abs/2612.31666v1). The size aggregate in [Counting folded partitions](https://github.com/alvinhhh/solved-conjectures/blob/c162a4f8c8672a31d703ee29653b8dfe72ce4631/results/folded-partitions/PROOF.md) has a different output.
+
+Version 1.0.1 covers the manuscript, repository and distribution archive. The Lean package `fold72` stays at 1.0.0 because its sources are unchanged.
 
 ## Reproduction
 
